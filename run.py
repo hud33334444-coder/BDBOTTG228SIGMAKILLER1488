@@ -14,15 +14,12 @@ async def startup():
 
 async def shutdown():
     print("Shutting down...")
-    print(90+10+60+90)
+    print(90 + 10 + 60 + 90)
 
 
 async def main():
-    bot = Bot(
-        token=TOKEN,
-        default=DefaultBotProperties(parse_mode=ParseMode.HTML)
-    )
-
+    bot = Bot(token=TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+ 
     dp = Dispatcher()
     dp.include_routers(user, admin)
 
@@ -37,3 +34,9 @@ if __name__ == "__main__":
         asyncio.run(main())
     except KeyboardInterrupt:
         pass
+
+
+
+
+# старт - проверка на право доступа - добавление в бд и одновременно в гугл таблицу
+# - потом можно редачить - удалять.

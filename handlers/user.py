@@ -1,8 +1,10 @@
-from aiogram import Router, F
+
+from aiogram import Router
 from aiogram.types import Message
 from aiogram.filters import CommandStart, Command
 from aiogram.fsm.context import FSMContext
-from database.db import add_users, get_user_by_id, get_all_users, delete_user, get_user_by_id, update_user
+import gspread
+from database.db import add_users, get_all_users, delete_user, get_user_by_id, update_user
 from handlers.states import AdminStates
 
 user = Router()
@@ -37,20 +39,26 @@ async def add(message: Message, state: FSMContext):
 async def waiting_for_add_data(message: Message, state: FSMContext):
     try:
         data = message.text.split(',')
-
-        name = data[0].strip()
+        name = data[0].strip()  # стрип удаляет лишние пробелы
         age = int(data[1].strip())
         city = data[2].strip()
         number = data[3].strip()
         note = data[4].strip()
-
+        key_file_path = r'C:\Users\Admin\PycharmProjects\BDBOTTG228SIGMAKILLER1488\handlers\commanding-iris-495818-u3-65aab9845288.json'
+        gc = gspread.service_account(filename=key_file_path)
+        sh = gc.open_by_url(
+            'https://docs.google.com/spreadsheets/d/1s-Y1aDTgEbkf7AWauPJjKTiokc4Ee--ihj1xqNCI4_Q/edit?gid=0#gid=0')
+        ws = sh.sheet1
+        ws.update(values=[[name, age, city, number, note]], range_name= 'A2:E2')
         user_id = add_users(name, age, city, number, note)
-        await message.answer(f'✅ Добавлен пользователь с ID: {user_id}', parse_mode=None)  # ← добавить
+        await message.answer(f'✅ Добавлен пользователь {user_id}')
         await state.clear()
-    except ValueError:
-        await message.answer('Ошибка: возраст должен быть числом', parse_mode=None)  # ← добавить
-    except Exception as e:
-        await message.answer(f'Ошибка: {e}', parse_mode=None)  # ← добавить
+    except ValueError as v:
+        print(v)
+
+
+
+
 
 
 @user.message(Command('edit'))
@@ -145,7 +153,7 @@ async def all(message: Message):
     users = get_all_users()
 
     if not users:
-        await message.answer('📭 Список пользователей пуст', parse_mode=None)  # ← добавить
+        await message.answer('Список пользователей пуст', parse_mode=None)  # ← добавить
         return
 
     response = "СПИСОК ПОЛЬЗОВАТЕЛЕЙ:\n\n"

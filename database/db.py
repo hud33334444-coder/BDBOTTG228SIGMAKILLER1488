@@ -4,18 +4,14 @@ from aiogram.filters import exception
 from sqlalchemy import create_engine, Column, Integer, String
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-engine = create_engine('sqlite:///database.db')
-
-
-
+engine = create_engine("sqlite:///database.db")
 
 
 Base = declarative_base()
 
 
-
 class User(Base):
-    __tablename__ = 'users'
+    __tablename__ = "users"
     id = Column(Integer, primary_key=True)
     name = Column(String)
     age = Column(Integer)
@@ -26,30 +22,19 @@ class User(Base):
 
 Base.metadata.create_all(engine)
 
-print('Таблица созданна👍')
-
+print("Таблица созданна👍")
 
 
 Session = sessionmaker(bind=engine)
 session = Session()
 
 
-
 def add_users(name, age, city, number, note):
-    new_user = User(
-        name=name,
-        age=age,
-        city=city,
-        number=number,
-        note=note
-    )
+    new_user = User(name=name, age=age, city=city, number=number, note=note)
 
     session.add(new_user)
     session.commit()
     return new_user.id
-
-
-
 
 
 def get_all_users():
@@ -57,11 +42,9 @@ def get_all_users():
     return users
 
 
-
 def get_user_by_id(user_id):
     user = session.query(User).filter_by(id=user_id).first()
     return user
-
 
 
 def delete_user(user_id):
@@ -74,7 +57,6 @@ def delete_user(user_id):
 
 
 def update_user(user_id, name=None, age=None, city=None, number=None, note=None):
-    """Обновление пользователя"""
     session = Session()
     try:
         user = session.query(User).filter_by(id=user_id).first()
@@ -105,6 +87,3 @@ def update_user(user_id, name=None, age=None, city=None, number=None, note=None)
 
 
 session.close()
-
-
-
